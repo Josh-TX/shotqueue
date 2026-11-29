@@ -12,8 +12,8 @@ import (
 
 // ObsbotClient talks to an OBSBOT Tail 2 directly (not via OBSBOT Center) over OSC/UDP. See
 // obsbot-tail-camera-notes.md and tail-cameras-update.md. Position is whole degrees: Pan = yaw,
-// Tilt = pitch. Zoom is the camera's OSC ZoomInfo[0] value (0 = 1x, 88 ~ 10x; roughly
-// (ratio-1)*10-2).
+// Tilt = pitch. Zoom is the camera's OSC ZoomInfo[0] value (0 = 1x, 18 = 3x, 88 = 10x;
+// roughly (ratio-1)*10-2, saturating at 100 from ~11.2x up).
 type ObsbotClient struct {
 	Host string
 	Port string
@@ -92,13 +92,20 @@ func obsbotReadLoop(conn *net.UDPConn) {
 			return
 		}
 		addr, args, err := decodeOSC(buf[:n])
-		if err != nil || addr != addrPosResp || len(args) != 2 {
+		if err != nil || (addr != addrPosResp && addr != addrZoomInfo) || len(args) != 2 {
 			continue
 		}
 		obsbotListener.mu.Lock()
 		c := obsbotListener.clients[from.IP.String()]
 		obsbotListener.mu.Unlock()
 		if c == nil {
+			continue
+		}
+		if addr == addrZoomInfo {
+			// args[0] is 0 at 1x, 18 at 3x, saturates at 100 (~11.2x+); args[1] is always -1.
+			c.mu.Lock()
+			c.zoom = int(math.Round(args[0]))
+			c.mu.Unlock()
 			continue
 		}
 		// Tail 2 order is [pitch, yaw] (unverified; flip if pan/tilt look swapped).
