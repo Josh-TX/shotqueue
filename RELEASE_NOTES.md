@@ -1,3 +1,9 @@
+# 0.8.2
+
+- obsbot tail 2 cameras can now read the zoom value (for real this time)
+- fixed scenes modal being narrow on safari
+- added atem history to navbar
+
 # 0.8.1
 
 - obsbot tail 2 cameras can now read the zoom value
