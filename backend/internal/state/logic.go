@@ -3,6 +3,8 @@ package state
 import (
 	"log"
 	"math/rand"
+	"slices"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -1100,7 +1102,9 @@ func (s *Store) ApplyTally(ts atem.TallyState) {
 	}
 	var changes []change
 
+	sort.Slice(ts.Live, func(i, j int) bool { return ts.Live[i] < ts.Live[j] })
 	s.mu.Lock()
+	liveChanged := !slices.Equal(s.lastTally.Live, ts.Live)
 	s.lastTally = ts
 	for _, cam := range s.cameras {
 		if cam.IsHidden {
@@ -1117,6 +1121,10 @@ func (s *Store) ApplyTally(ts atem.TallyState) {
 		}
 	}
 	s.mu.Unlock()
+
+	if liveChanged {
+		s.broadcast()
+	}
 
 	for _, ch := range changes {
 		switch {

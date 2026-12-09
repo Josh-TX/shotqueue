@@ -1,5 +1,6 @@
 import { computed, reactive } from 'vue';
 import { api } from './api.js';
+import { updateLive } from './liveHistory.js';
 
 export const store = reactive({
   cameras: [],
@@ -48,6 +49,7 @@ export function connectWebSocket() {
       mergeStructural(msg.cameras);
       store.scenes = msg.scenes ?? [];
       store.atemConnected = msg.atemConnected;
+      updateLive(msg.liveSources);
     }
   };
   return ws;

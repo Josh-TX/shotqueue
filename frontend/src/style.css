@@ -1707,3 +1707,60 @@ button.naked-btn:hover:not(:disabled) {
   margin: 8px 0;
   font-size: 0.9em;
 }
+/* ---- live history (navbar) ---- */
+.live-history {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.lh-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+  gap: 2px;
+  min-width: 48px;
+}
+.lh-item.chev {
+  min-width: 0;
+  color: var(--muted);
+  z-index: 0;
+}
+.lh-item.prev .lh-time {
+  color: var(--muted);
+}
+.lh-name {
+  font-size: 12px;
+  color: var(--text);
+  opacity: 0.75;
+}
+.lh-time {
+  font-size: 13px;
+}
+.lh-item.cam,
+.lh-item {
+  z-index: 1;
+}
+.lh-move,
+.lh-enter-active,
+.lh-leave-active {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.lh-enter-from {
+  opacity: 0;
+  transform: translateX(24px);
+}
+.lh-leave-to {
+  opacity: 0;
+  transform: translateX(-24px);
+}
+.lh-leave-active {
+  position: absolute;
+}
+@media (max-width: 1099px) {
+  .live-history {
+    display: none;
+  }
+}

@@ -73,10 +73,11 @@ type stateMessage struct {
 	Cameras       []state.CameraDTO `json:"cameras"`
 	Scenes        []state.SceneDTO  `json:"scenes"`
 	AtemConnected bool              `json:"atemConnected"`
+	LiveSources   []uint16          `json:"liveSources"`
 }
 
 func (s *Server) currentStateMessage() stateMessage {
-	return stateMessage{Type: "state", Cameras: s.store.PublicCameras(), Scenes: s.store.PublicScenes(), AtemConnected: s.store.AtemConnected()}
+	return stateMessage{Type: "state", Cameras: s.store.PublicCameras(), Scenes: s.store.PublicScenes(), AtemConnected: s.store.AtemConnected(), LiveSources: s.store.LiveSources()}
 }
 
 func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {

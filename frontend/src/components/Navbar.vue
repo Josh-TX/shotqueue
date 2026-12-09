@@ -21,6 +21,8 @@
       </template>
     </div>
     <div class="spacer" />
+    <LiveHistory />
+    <div class="spacer" />
     <button @click="$emit('help')">Help</button>
     <button :disabled="anyGenerating" @click="$emit('gen-thumbnails')">Gen Thumbnails</button>
     <button @click="$emit('configs')">Configs</button>
@@ -33,6 +35,7 @@ import { computed, ref } from 'vue';
 import { api } from '../api.js';
 import { store } from '../store.js';
 import { showToast } from '../toast.js';
+import LiveHistory from './LiveHistory.vue';
 
 const emit = defineEmits(['settings', 'configs', 'gen-thumbnails', 'help', 'manage-scenes']);
 

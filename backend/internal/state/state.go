@@ -185,6 +185,17 @@ func (s *Store) SetAtemConnected(v bool) {
 	s.broadcast()
 }
 
+// LiveSources returns the ATEM program sources (sorted), including ones that aren't ShotQueue
+// cameras. Empty when the ATEM is disconnected.
+func (s *Store) LiveSources() []uint16 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.atemConnected {
+		return []uint16{}
+	}
+	return append([]uint16{}, s.lastTally.Live...)
+}
+
 func (s *Store) AtemConnected() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
