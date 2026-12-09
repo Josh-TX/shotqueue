@@ -1527,23 +1527,22 @@ button.naked-btn:hover:not(:disabled) {
   opacity: 0.4;
 }
 .scenes-content {
-  flex: 0 0 auto;
-  width: max-content;
+  flex: 1 1 0;
+  min-width: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: auto;
   padding-right: 16px;
 }
 .modal:has(.scenes-modal) {
-  width: max-content;
+  width: 880px;
+  max-width: 96vw;
+}
+.modal:has(.scene-picker) {
+  width: 1200px;
 }
 .modal:has(.scenes-modal) .modal-body {
   padding-left: 12px;
   padding-right: 0;
-}
-/* the header stretches to the camera rows' width instead of widening the content */
-.scene-header {
-  width: 0;
-  min-width: 100%;
 }
 .scene-header {
   display: flex;
