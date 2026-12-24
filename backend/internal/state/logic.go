@@ -79,9 +79,9 @@ func (s *Store) refreshPresetThumbnail(cameraNum int, presetID string) {
 }
 
 // AddPreset captures the camera's current live position and a snapshot as a new preset.
-// saveFocus is the user's "save current focus" choice; it only matters in manual focus mode. The
+// focus carries the user's focus choices from the modal. The
 // returned warning is non-empty when the preset saved but the focus couldn't be read.
-func (s *Store) AddPreset(cameraNum int, name string, groupIDs []int, saveFocus bool) (*Preset, string, error) {
+func (s *Store) AddPreset(cameraNum int, name string, groupIDs []int, opts FocusOptions) (*Preset, string, error) {
 	s.mu.Lock()
 	cam := s.findCameraLocked(cameraNum)
 	if cam == nil {
@@ -94,13 +94,14 @@ func (s *Store) AddPreset(cameraNum int, name string, groupIDs []int, saveFocus 
 	}
 	client := cam.Client
 	auto := cam.AutoFocus
+	focusedAt := cam.lastModalFocus
 	s.mu.Unlock()
 
 	pos, err := client.GetPosition()
 	if err != nil {
 		return nil, "", newErr(502, "could not read camera position: %v", err)
 	}
-	focus, warning := captureFocus(cameraNum, client, auto, saveFocus)
+	focus, warning := captureFocus(cameraNum, client, auto, pos, opts.FocusedAt, focusedAt)
 	thumb, err := client.Snapshot()
 	if err != nil {
 		return nil, "", newErr(502, "could not capture snapshot: %v", err)
@@ -118,6 +119,7 @@ func (s *Store) AddPreset(cameraNum int, name string, groupIDs []int, saveFocus 
 		Name:             name,
 		Target:           pos,
 		Focus:            focus,
+		FocusPoint:       opts.Point,
 		Thumbnail:        thumb,
 		ThumbnailVersion: 1,
 	}
@@ -138,13 +140,21 @@ func (s *Store) AddPreset(cameraNum int, name string, groupIDs []int, saveFocus 
 	return preset, warning, nil
 }
 
-// UpdatePresetPosition re-captures the camera's current live position and a snapshot into an
-// existing preset, replacing its saved target and thumbnail.
+// FocusOptions are the focus choices made in the add/update preset modal.
+type FocusOptions struct {
+	Point     *ptz.FocusPoint // nil = generic focus mode
+	FocusedAt *ptz.Position   // camera position at the modal's last successful focus, nil = none
+}
+
 // captureFocus reads the camera's focus for a new or re-positioned preset. In auto-focus mode the
-// value is always kept; in manual mode only if saveFocus. A nil result means "store nothing".
-func captureFocus(cameraNum int, client ptz.Camera, auto, saveFocus bool) (*int, string) {
-	if !client.SupportsFocus() || (!auto && !saveFocus) {
+// value is always kept; in manual mode only if the modal focused (at focusedAt) and the camera
+// hasn't moved since. A nil result means "store nothing".
+func captureFocus(cameraNum int, client ptz.Camera, auto bool, pos ptz.Position, focusedAt *ptz.Position, focusTime time.Time) (*int, string) {
+	if !client.SupportsFocus() || (!auto && (focusedAt == nil || !client.CloseEnough(pos, *focusedAt))) {
 		return nil, ""
+	}
+	if !auto {
+		time.Sleep(time.Until(focusTime.Add(focusSaveDelay))) // let the lens settle
 	}
 	f, err := client.GetFocus()
 	if err != nil {
@@ -154,7 +164,9 @@ func captureFocus(cameraNum int, client ptz.Camera, auto, saveFocus bool) (*int,
 	return &f, ""
 }
 
-func (s *Store) UpdatePresetPosition(cameraNum int, presetID string, saveFocus bool) (string, error) {
+// UpdatePresetPosition re-captures the camera's current live position and a snapshot into an
+// existing preset, replacing its saved target and thumbnail.
+func (s *Store) UpdatePresetPosition(cameraNum int, presetID string, opts FocusOptions) (string, error) {
 	s.mu.Lock()
 	cam := s.findCameraLocked(cameraNum)
 	if cam == nil {
@@ -167,13 +179,14 @@ func (s *Store) UpdatePresetPosition(cameraNum int, presetID string, saveFocus b
 	}
 	client := cam.Client
 	auto := cam.AutoFocus
+	focusedAt := cam.lastModalFocus
 	s.mu.Unlock()
 
 	pos, err := client.GetPosition()
 	if err != nil {
 		return "", newErr(502, "could not read camera position: %v", err)
 	}
-	focus, warning := captureFocus(cameraNum, client, auto, saveFocus)
+	focus, warning := captureFocus(cameraNum, client, auto, pos, opts.FocusedAt, focusedAt)
 	thumb, err := client.Snapshot()
 	if err != nil {
 		return "", newErr(502, "could not capture snapshot: %v", err)
@@ -190,8 +203,9 @@ func (s *Store) UpdatePresetPosition(cameraNum int, presetID string, saveFocus b
 		return "", newErr(404, "preset not found")
 	}
 	preset.Target = pos
-	// Unchecked in manual mode (or a failed read) clears the old value; the next trigger re-learns it.
+	// Not focused in manual mode (or a failed read) clears the old value; the next trigger re-learns it.
 	preset.Focus = focus
+	preset.FocusPoint = opts.Point
 	preset.Thumbnail = thumb
 	preset.ThumbnailVersion++
 	cam.CurrentPosition = &pos
@@ -361,10 +375,11 @@ func (s *Store) triggerPreset(cameraNum int, presetID string, allowLive bool) (i
 		f := *preset.Focus
 		focus = &f
 	}
+	point := preset.FocusPoint
 	s.mu.Unlock()
 
 	s.broadcast()
-	go s.finishTrigger(cameraNum, presetID, client, target, focus, auto, gen)
+	go s.finishTrigger(cameraNum, presetID, client, target, focus, point, auto, gen)
 	return gen, nil
 }
 
@@ -372,7 +387,7 @@ func (s *Store) triggerPreset(cameraNum int, presetID string, allowLive bool) (i
 // this trigger was issued; if a newer trigger has since bumped it, this goroutine's results are
 // stale (superseded by whatever the newer trigger is doing) and are discarded instead of being
 // written back, so an in-flight trigger can never clobber a later one's preset/thumbnail/position.
-func (s *Store) finishTrigger(cameraNum int, presetID string, client ptz.Camera, target ptz.Position, focus *int, auto bool, gen int) {
+func (s *Store) finishTrigger(cameraNum int, presetID string, client ptz.Camera, target ptz.Position, focus *int, point *ptz.FocusPoint, auto bool, gen int) {
 	// Manual mode with a stored focus: set it up front so the lens is already in focus when the move
 	// lands. In auto mode the camera would ignore it.
 	if focus != nil && !auto && client.SupportsFocus() {
@@ -397,7 +412,7 @@ func (s *Store) finishTrigger(cameraNum int, presetID string, client ptz.Camera,
 		time.Sleep(triggerPollInterval)
 	}
 
-	// Manual mode, no stored focus: one-touch focus on whatever it's now framing, unless another
+	// Manual mode, no stored focus: auto-focus (at the preset's point, if it has one) on whatever it's now framing, unless another
 	// trigger has taken over the camera in the meantime. The result is saved after a short delay.
 	learnFocus := client.SupportsFocus() && (auto || focus == nil)
 	if !auto && focus == nil {
@@ -409,8 +424,9 @@ func (s *Store) finishTrigger(cameraNum int, presetID string, client ptz.Camera,
 			return
 		}
 		if client.SupportsFocus() {
-			if err := client.OneTouchFocus(); err != nil {
+			if err := autoFocusOnce(client, point); err != nil {
 				log.Printf("[state] camera %d: one-touch focus failed: %v", cameraNum, err)
+				learnFocus = false
 			}
 		}
 	}
@@ -478,6 +494,56 @@ func (s *Store) saveFocusLater(cameraNum int, presetID string, client ptz.Camera
 	s.onMutate()
 }
 
+// autoFocusOnce runs a single auto-focus pass, at point if there is one.
+func autoFocusOnce(client ptz.Camera, point *ptz.FocusPoint) error {
+	if point != nil {
+		return client.TouchFocus(*point)
+	}
+	return client.OneTouchFocus()
+}
+
+// FocusNow auto-focuses the camera wherever it currently is (at point, if given), for the
+// add/update preset modal. It returns the camera's position at the time, which the modal hands
+// back when saving.
+func (s *Store) FocusNow(cameraNum int, point *ptz.FocusPoint) (ptz.Position, error) {
+	var none ptz.Position
+	s.mu.Lock()
+	cam := s.findCameraLocked(cameraNum)
+	if cam == nil {
+		s.mu.Unlock()
+		return none, newErr(404, "camera not found")
+	}
+	if cam.TriggeringPresetID != nil {
+		s.mu.Unlock()
+		return none, newErr(409, "camera is currently moving")
+	}
+	if !cam.Client.SupportsFocus() {
+		s.mu.Unlock()
+		return none, newErr(409, "camera doesn't support focus")
+	}
+	if cam.AutoFocus {
+		s.mu.Unlock()
+		return none, newErr(409, "camera is in auto-focus mode")
+	}
+	client := cam.Client
+	s.mu.Unlock()
+
+	pos, err := client.GetPosition()
+	if err != nil {
+		return none, newErr(502, "could not read camera position: %v", err)
+	}
+	if err := autoFocusOnce(client, point); err != nil {
+		return none, newErr(502, "focus failed: %v", err)
+	}
+
+	s.mu.Lock()
+	if cam := s.findCameraLocked(cameraNum); cam != nil {
+		cam.lastModalFocus = time.Now()
+	}
+	s.mu.Unlock()
+	return pos, nil
+}
+
 // OneTouchFocus runs a one-touch focus on the camera and, after focusSaveDelay, saves the result on
 // the preset, which must be the camera's active preset and the camera must be in manual focus mode.
 func (s *Store) OneTouchFocus(cameraNum int, presetID string) error {
@@ -487,7 +553,8 @@ func (s *Store) OneTouchFocus(cameraNum int, presetID string) error {
 		s.mu.Unlock()
 		return newErr(404, "camera not found")
 	}
-	if s.findPresetLocked(cam, presetID) == nil {
+	preset := s.findPresetLocked(cam, presetID)
+	if preset == nil {
 		s.mu.Unlock()
 		return newErr(404, "preset not found")
 	}
@@ -505,9 +572,10 @@ func (s *Store) OneTouchFocus(cameraNum int, presetID string) error {
 	}
 	client := cam.Client
 	gen := cam.TriggerGen
+	point := preset.FocusPoint
 	s.mu.Unlock()
 
-	if err := client.OneTouchFocus(); err != nil {
+	if err := autoFocusOnce(client, point); err != nil {
 		return newErr(502, "one-touch focus failed: %v", err)
 	}
 	go s.saveFocusLater(cameraNum, presetID, client, gen)

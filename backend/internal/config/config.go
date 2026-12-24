@@ -44,6 +44,8 @@ type ConfigPreset struct {
 	Target ptz.Position `json:"target"`
 	// omitted when no focus is stored, so configs stay readable by versions that predate it
 	Focus *int `json:"focus,omitempty"`
+	// omitted for presets in generic focus mode
+	FocusPoint *ptz.FocusPoint `json:"focusPoint,omitempty"`
 }
 
 type ConfigGroup struct {

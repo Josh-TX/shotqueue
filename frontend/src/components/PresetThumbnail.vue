@@ -13,6 +13,7 @@
     <img v-if="preset.thumbnailVersion != null && !imgError" :src="imgSrc" :alt="preset.name" draggable="false" @error="imgError = true" />
     <div v-else class="preset-thumb-placeholder">No thumbnail</div>
     <div class="preset-thumb-gradient" />
+    <span v-if="focusPoint" class="focus-point-mark" :style="{ left: focusPoint.x + '%', top: focusPoint.y + '%' }">&times;</span>
     <div class="preset-thumb-name">{{ preset.name }}</div>
     <span v-if="preset.hasFocus" class="focus-lock-badge" title="Has a stored focus">F</span>
     <div v-if="selectedGroupMembers.length" class="group-swatches">
@@ -129,6 +130,9 @@ function oneTouchFocus() {
 function forgetFocus() {
   api.forgetFocus(props.camera.cameraNum, props.preset.id).catch((e) => alert(e.message));
 }
+const focusPoint = computed(() =>
+  props.camera.supportsFocus !== false && !props.camera.autoFocus ? props.preset.focusPoint : null,
+);
 const canOneTouch = computed(() => isActive.value && props.camera.supportsFocus !== false && !props.camera.autoFocus);
 const menuItems = computed(() => [
   ...(canOneTouch.value ? [{ label: 'One-Touch Focus', action: oneTouchFocus }] : []),

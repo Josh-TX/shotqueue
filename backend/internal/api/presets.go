@@ -4,8 +4,40 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"shotqueue-backend/internal/ptz"
 	"shotqueue-backend/internal/state"
 )
+
+// focusBody is the focus part of the add/update preset request bodies.
+type focusBody struct {
+	FocusPoint *ptz.FocusPoint `json:"focusPoint"`
+	FocusedAt  *ptz.Position   `json:"focusedAt"`
+}
+
+func (b focusBody) valid() bool { return b.FocusPoint == nil || b.FocusPoint.Valid() }
+
+func (b focusBody) options() state.FocusOptions {
+	return state.FocusOptions{Point: b.FocusPoint, FocusedAt: b.FocusedAt}
+}
+
+// handleFocusNow: POST auto-focuses the camera where it is now, at focusPoint if given.
+func (s *Server) handleFocusNow(w http.ResponseWriter, r *http.Request, camNum int) {
+	if r.Method != http.MethodPost {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+	var body focusBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || !body.valid() {
+		writeError(w, 400, "invalid body")
+		return
+	}
+	pos, err := s.store.FocusNow(camNum, body.FocusPoint)
+	if err != nil {
+		writeLogicError(w, err)
+		return
+	}
+	writeJSON(w, 200, map[string]any{"position": pos})
+}
 
 func (s *Server) handleAddPreset(w http.ResponseWriter, r *http.Request, camNum int) {
 	if r.Method != http.MethodPost {
@@ -13,15 +45,19 @@ func (s *Server) handleAddPreset(w http.ResponseWriter, r *http.Request, camNum 
 		return
 	}
 	var body struct {
-		Name      string `json:"name"`
-		GroupIDs  []int  `json:"groupIds"`
-		SaveFocus bool   `json:"saveFocus"`
+		Name     string `json:"name"`
+		GroupIDs []int  `json:"groupIds"`
+		focusBody
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeError(w, 400, "invalid body")
 		return
 	}
-	_, warning, err := s.store.AddPreset(camNum, body.Name, body.GroupIDs, body.SaveFocus)
+	if !body.valid() {
+		writeError(w, 400, "invalid focus point")
+		return
+	}
+	_, warning, err := s.store.AddPreset(camNum, body.Name, body.GroupIDs, body.options())
 	if err != nil {
 		writeLogicError(w, err)
 		return
@@ -65,11 +101,12 @@ func (s *Server) handleUpdatePresetPosition(w http.ResponseWriter, r *http.Reque
 		w.WriteHeader(http.StatusMethodNotAllowed)
 		return
 	}
-	var body struct {
-		SaveFocus bool `json:"saveFocus"`
+	var body focusBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || !body.valid() {
+		writeError(w, 400, "invalid body")
+		return
 	}
-	_ = json.NewDecoder(r.Body).Decode(&body)
-	warning, err := s.store.UpdatePresetPosition(camNum, presetID, body.SaveFocus)
+	warning, err := s.store.UpdatePresetPosition(camNum, presetID, body.options())
 	if err != nil {
 		writeLogicError(w, err)
 		return

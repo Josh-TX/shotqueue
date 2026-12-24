@@ -1,3 +1,7 @@
+# 0.9.0
+
+- added positional focus
+
 # 0.8.2
 
 - obsbot tail 2 cameras can now read the zoom value (for real this time)

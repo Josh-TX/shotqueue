@@ -65,9 +65,12 @@
       store it when the preset is created, re-positioned, or 2 seconds after the preset finishes triggering.
     </p>
     <p class="help-desc help-intro">
-      If a preset is created or re-positioned when the camera's auto-focus mode is off, then there's uncertainty about
-      whether shotqueue should preserve the current focus. The modal has a checkbox to decide this... only check "save
-      current focus" if the shot is actually in focus.
+      If a preset is created or re-positioned when the camera's auto-focus mode is off, then the focus value is only
+      stored if you focused from within the modal and didn't move the camera afterwards.
+    </p>
+    <p class="help-desc help-intro">
+      Each preset has a focus mode. "Generic" uses a regular one-touch focus. "Positional" focuses on a point that you
+      choose by clicking the thumbnail in the add or update modal (requires UHD Crop to be off).
     </p>
     <p class="help-desc help-intro">
       If a preset is triggered, and auto-focus mode is off, and the preset has a stored focus value, then shotqueue
@@ -83,6 +86,12 @@
         <span class="focus-lock-badge">F</span>
       </div>
       <p class="help-desc">This indicates the preset has a stored focus value.</p>
+    </div>
+    <div class="help-row">
+      <div class="preset-thumb static help-swatch">
+        <span class="focus-point-mark" style="left: 50%; top: 50%">&times;</span>
+      </div>
+      <p class="help-desc">This indicates that the preset will do a positional focus any time a one-touch focus happens</p>
     </div>
 
     <h3 class="help-section">Configs</h3>

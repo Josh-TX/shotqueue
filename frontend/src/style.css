@@ -661,6 +661,15 @@ h3 {
   fill: #fff;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
 }
+.focus-point-mark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #22c55e;
+  font-size: 14px;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
 .focus-lock-badge {
   position: absolute;
   top: 3px;
@@ -887,6 +896,79 @@ h3 {
   border-radius: 6px;
   border: 1px solid var(--border);
   background: #000;
+}
+
+.focus-point-note {
+  font-size: 13px;
+  color: #22c55e;
+  margin: 0 0 4px;
+}
+.focus-thumb {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.focus-thumb .large-thumb {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.focus-thumb.positional .large-thumb {
+  touch-action: none; /* a touch drag moves the focus point instead of scrolling */
+}
+.focus-thumb.positional {
+  cursor: crosshair;
+}
+.focus-marker {
+  position: absolute;
+  width: 92px;
+  height: 66px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #22c55e;
+  font-size: 22px;
+  line-height: 1;
+  pointer-events: none;
+}
+.focus-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 0 solid #22c55e;
+}
+.focus-corner.tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
+.focus-corner.tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
+.focus-corner.bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
+.focus-corner.br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
+.focus-mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.focus-mode label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.focus-mode button,
+.focus-mode-auto {
+  margin-left: auto;
+}
+.focus-divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 0 0 12px;
+}
+.focus-mode-label {
+  color: var(--muted);
+}
+.focus-mode-auto {
+  color: var(--muted);
 }
 
 /* ---- tabbed modal shell (used by configs + settings modals) ---- */
@@ -1700,13 +1782,6 @@ button.naked-btn:hover:not(:disabled) {
   margin: 0;
 }
 
-.save-focus-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 8px 0;
-  font-size: 0.9em;
-}
 /* ---- live history (navbar) ---- */
 .live-history {
   position: relative;

@@ -54,6 +54,8 @@ func (s *Server) handleCameraSubroutes(w http.ResponseWriter, r *http.Request) {
 		s.handleCameraByID(w, r, camNum)
 	case len(rest) == 1 && rest[0] == "snapshot":
 		s.handleSnapshot(w, r, camNum)
+	case len(rest) == 1 && rest[0] == "focus":
+		s.handleFocusNow(w, r, camNum)
 	case len(rest) == 1 && rest[0] == "presets":
 		s.handleAddPreset(w, r, camNum)
 	case len(rest) == 2 && rest[0] == "presets":

@@ -45,6 +45,9 @@ Iris isn't modeled — `#PTV` always reports a fixed `555` for it. Start with `-
 
 `OSE:69:1` (push auto focus) jumps focus to a random position when in manual mode; replies `OSE:69:1`.
 
+`OSJ:28:<x2hex>:<y2hex>` (touch AF, `00`–`64` = 0–100% from left/top) sets focus to a value derived
+from the point when in manual mode; echoes the command.
+
 ### Gradual moves
 
 Setting pan/tilt (`#APC`) or zoom (`#AXZ`) doesn't jump instantly — like the real camera, the

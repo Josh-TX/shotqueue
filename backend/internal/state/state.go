@@ -117,7 +117,8 @@ type Preset struct {
 	Thumbnail        []byte
 	ThumbnailVersion int
 	WasTaken         bool
-	Focus            *int // nil = none stored; a manual-focus camera one-touch focuses after arriving, then stores the result
+	Focus            *int            // nil = none stored; a manual-focus camera one-touch focuses after arriving, then stores the result
+	FocusPoint       *ptz.FocusPoint // nil = generic focus mode; otherwise auto-focus targets this point. Never mutated in place
 }
 
 type Queued struct {
@@ -151,6 +152,7 @@ type Camera struct {
 	PollError          string // "" or "401", set when polling the camera fails
 	AutoFocus          bool   // camera reported continuous auto focus mode on the last check
 	lastModeCheck      time.Time
+	lastModalFocus     time.Time // when FocusNow last ran, so a save can wait for the lens to settle
 }
 
 type Store struct {

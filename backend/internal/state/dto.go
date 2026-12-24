@@ -1,11 +1,15 @@
 package state
 
+import "shotqueue-backend/internal/ptz"
+
 type PresetDTO struct {
 	ID               string `json:"id"`
 	Name             string `json:"name"`
 	ThumbnailVersion *int   `json:"thumbnailVersion"`
 	WasTaken         bool   `json:"wasTaken"`
 	HasFocus         bool   `json:"hasFocus"`
+	// nil = generic focus mode
+	FocusPoint *ptz.FocusPoint `json:"focusPoint"`
 }
 
 type CameraDTO struct {
@@ -41,6 +45,7 @@ func presetDTO(p *Preset) PresetDTO {
 		ThumbnailVersion: version,
 		WasTaken:         p.WasTaken,
 		HasFocus:         p.Focus != nil,
+		FocusPoint:       p.FocusPoint,
 	}
 }
 

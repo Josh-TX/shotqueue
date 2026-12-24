@@ -14,6 +14,15 @@ const (
 // ErrUnsupported is returned by operations a camera type can't do (e.g. focus on the Tail 2).
 var ErrUnsupported = errors.New("not supported by this camera")
 
+// FocusPoint is a point in the frame, as whole percentages from the left and top edges.
+type FocusPoint struct {
+	X int `json:"x"`
+	Y int `json:"y"`
+}
+
+// Valid reports whether the point lies within the frame.
+func (p FocusPoint) Valid() bool { return p.X >= 0 && p.X <= 100 && p.Y >= 0 && p.Y <= 100 }
+
 // Camera is what the rest of the app needs from a PTZ camera. Position units are native to each
 // camera type (Panasonic raw hex values, OBSBOT whole degrees), so only the same type's
 // CloseEnough should compare two Positions.
@@ -29,6 +38,8 @@ type Camera interface {
 	GetFocus() (int, error)
 	SetFocus(focus int) error
 	OneTouchFocus() error
+	// TouchFocus runs a single auto-focus pass at a point in the frame.
+	TouchFocus(point FocusPoint) error
 	IsAutoFocus() (bool, error)
 
 	// Snapshot returns one JPEG frame (or a placeholder if the camera can't provide one).

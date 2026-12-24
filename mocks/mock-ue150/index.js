@@ -241,6 +241,17 @@ function handleCam(url, res) {
 		res.end('OSE:69:1')
 		return
 	}
+	const touch = /^OSJ:28:([0-9A-Fa-f]{2}):([0-9A-Fa-f]{2})$/.exec(cmd)
+	if (touch) {
+		const x = parseInt(touch[1], 16)
+		const y = parseInt(touch[2], 16)
+		if (x <= 100 && y <= 100) {
+			// touch AF: focus derived from the point, so tests can tell points apart (manual mode only)
+			if (!autoFocusMode) focus = lerp(0x555, 0xfff, (x + y) / 200)
+			res.end(cmd)
+			return
+		}
+	}
 	res.end('ER1:' + cmd)
 }
 

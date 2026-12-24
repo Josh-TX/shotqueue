@@ -111,7 +111,8 @@ func (c *PanasonicClient) cgiGet(uri string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if strings.HasPrefix(string(body), "eR") {
+	// aw_ptz errors start "eR", aw_cam errors "ER"
+	if strings.HasPrefix(string(body), "eR") || strings.HasPrefix(string(body), "ER") {
 		return "", fmt.Errorf("camera error: %s", body)
 	}
 	return string(body), nil
@@ -177,6 +178,13 @@ func (c *PanasonicClient) SetFocus(focus int) error {
 // OneTouchFocus runs a single auto-focus pass (Push Auto Focus). Only works in Manual focus mode.
 func (c *PanasonicClient) OneTouchFocus() error {
 	_, err := c.awCamGet("OSE:69:1")
+	return err
+}
+
+// TouchFocus runs a single auto-focus pass at point (Touch AF). Only works in Manual focus mode
+// with UHD Crop off.
+func (c *PanasonicClient) TouchFocus(point FocusPoint) error {
+	_, err := c.awCamGet(fmt.Sprintf("OSJ:28:%s:%s", toHex(clamp(point.X, 0, 100), 2), toHex(clamp(point.Y, 0, 100), 2)))
 	return err
 }
 

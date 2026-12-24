@@ -169,9 +169,10 @@ func (c *ObsbotClient) CloseEnough(a, b Position) bool {
 		abs(a.Zoom-b.Zoom) <= obsbotZoomTol
 }
 
-func (c *ObsbotClient) SupportsFocus() bool        { return false }
-func (c *ObsbotClient) GetFocus() (int, error)     { return 0, ErrUnsupported }
-func (c *ObsbotClient) SetFocus(int) error         { return ErrUnsupported }
-func (c *ObsbotClient) OneTouchFocus() error       { return ErrUnsupported }
-func (c *ObsbotClient) IsAutoFocus() (bool, error) { return false, ErrUnsupported }
-func (c *ObsbotClient) Snapshot() ([]byte, error)  { return unsupportedJPEG, nil }
+func (c *ObsbotClient) SupportsFocus() bool         { return false }
+func (c *ObsbotClient) GetFocus() (int, error)      { return 0, ErrUnsupported }
+func (c *ObsbotClient) SetFocus(int) error          { return ErrUnsupported }
+func (c *ObsbotClient) OneTouchFocus() error        { return ErrUnsupported }
+func (c *ObsbotClient) TouchFocus(FocusPoint) error { return ErrUnsupported }
+func (c *ObsbotClient) IsAutoFocus() (bool, error)  { return false, ErrUnsupported }
+func (c *ObsbotClient) Snapshot() ([]byte, error)   { return unsupportedJPEG, nil }
