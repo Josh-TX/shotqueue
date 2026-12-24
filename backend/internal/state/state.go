@@ -135,6 +135,7 @@ type Camera struct {
 	CurrentPosition    *ptz.Position
 	ActivePresetID     *string
 	LastTriggeredID    string // tie-breaker when several presets match the current position
+	LastActivePresetID string // most recently active or triggered preset (runtime only)
 	Presets            []*Preset
 	Groups             []*Group
 	ColumnCount        int
@@ -486,6 +487,7 @@ func recomputeActivePresetLocked(cam *Camera) {
 		if cam.ActivePresetID == nil || p.ID == cam.LastTriggeredID {
 			id := p.ID
 			cam.ActivePresetID = &id
+			cam.LastActivePresetID = id
 		}
 		if p.ID == cam.LastTriggeredID {
 			return

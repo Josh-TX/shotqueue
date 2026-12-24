@@ -133,6 +133,7 @@ const rows = [
   { label: 'Queued', borderClass: 'border-queued', desc: 'A queued preset will be triggered the next time the camera goes off of live.' },
   { label: 'Triggering', borderClass: 'border-triggering', desc: 'A triggering preset is actively moving the camera to the preset\'s position.' },
   { label: 'Active', borderClass: 'border-active', desc: "An active preset means the camera's current position matches the preset's position." },
+  { label: 'Last Active', borderClass: 'border-last-active', desc: "The most recently active preset (if nothing is triggering or active). Useful for when an external PTZ controller is adjusting an active preset" },
   { label: 'Live', borderClass: 'border-active-live', desc: 'A live preset is simply an active preset when the camera is live.' },
 ];
 </script>

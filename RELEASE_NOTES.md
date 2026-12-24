@@ -1,6 +1,7 @@
 # 0.9.0
 
 - added positional focus
+- added dashed border for last active preset
 
 # 0.8.2
 

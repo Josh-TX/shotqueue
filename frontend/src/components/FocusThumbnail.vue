@@ -1,5 +1,5 @@
 <template>
-  <p v-if="positional" class="focus-point-note">click the thumbnail to position focus point</p>
+  <p v-if="positional" class="focus-point-note">click the thumbnail to reposition the focus point</p>
   <p v-else class="refresh-thumb-note">thumbnail refreshed every 500ms</p>
   <div class="focus-thumb" :class="{ positional }">
     <img

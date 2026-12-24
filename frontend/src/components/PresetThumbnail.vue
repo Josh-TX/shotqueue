@@ -73,6 +73,8 @@ const borderClass = computed(() => {
   if (isActive.value) return 'border-active';
   if (isTriggering.value) return 'border-triggering';
   if (isQueued.value) return 'border-queued';
+  const { activePresetId, triggeringPresetId, lastActivePresetId } = props.camera;
+  if (!activePresetId && !triggeringPresetId && lastActivePresetId === props.preset.id) return isLive.value ? 'border-last-active-live' : 'border-last-active';
   return '';
 });
 

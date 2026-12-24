@@ -570,6 +570,15 @@ h3 {
   border-color: #ea6ca5;
   box-shadow: 0 0 10px 1px rgba(234, 108, 165, 0.5);
 }
+.preset-thumb.border-last-active {
+  /* SVG instead of border-style: dashed, which can't size dashes. Half the stroke is clipped. */
+  border-color: transparent;
+  background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect width='100%25' height='100%25' rx='6' fill='none' stroke='%23ea6ca5' stroke-width='4' stroke-dasharray='11 8'/%3E%3C/svg%3E") border-box;
+}
+.preset-thumb.border-last-active-live {
+  border-color: transparent;
+  background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect width='100%25' height='100%25' rx='6' fill='none' stroke='%23ef4444' stroke-width='4' stroke-dasharray='11 8'/%3E%3C/svg%3E") border-box;
+}
 .preset-thumb.border-triggering {
   border-color: #a855f7;
   box-shadow: 0 0 10px 1px rgba(168, 85, 247, 0.5);

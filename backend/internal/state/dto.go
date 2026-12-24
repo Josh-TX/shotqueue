@@ -27,6 +27,7 @@ type CameraDTO struct {
 	IsSequence         bool        `json:"isSequence"`
 	IsHidden           bool        `json:"isHidden"`
 	ActivePresetID     *string     `json:"activePresetId"`
+	LastActivePresetID string      `json:"lastActivePresetId"`
 	Generating         bool        `json:"generating"`
 	Error              string      `json:"error"`
 	AutoFocus          bool        `json:"autoFocus"`
@@ -76,6 +77,7 @@ func cameraDTOLocked(cam *Camera) CameraDTO {
 		IsSequence:         cam.IsSequence,
 		IsHidden:           cam.IsHidden,
 		ActivePresetID:     activePresetIDLocked(cam),
+		LastActivePresetID: cam.LastActivePresetID,
 		Generating:         cam.Generating,
 		Error:              cam.PollError,
 		AutoFocus:          cam.AutoFocus,
