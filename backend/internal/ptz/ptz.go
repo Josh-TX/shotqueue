@@ -200,6 +200,16 @@ func (c *PanasonicClient) IsAutoFocus() (bool, error) {
 	return body[2] == '1', nil
 }
 
+// SetAutoFocus switches between continuous auto focus (true) and Manual.
+func (c *PanasonicClient) SetAutoFocus(auto bool) error {
+	cmd := "D10"
+	if auto {
+		cmd = "D11"
+	}
+	_, err := c.camGet(cmd)
+	return err
+}
+
 // Snapshot fetches one JPEG frame from the camera.
 func (c *PanasonicClient) Snapshot() ([]byte, error) {
 	uri := fmt.Sprintf("/cgi-bin/view.cgi?action=snapshot&n=%d", time.Now().UnixMilli())

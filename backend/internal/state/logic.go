@@ -604,6 +604,35 @@ func (s *Store) ForgetFocus(cameraNum int, presetID string) error {
 	return nil
 }
 
+// SetAutoFocus switches the camera's focus mode. It's a camera setting, so nothing is persisted.
+func (s *Store) SetAutoFocus(cameraNum int, auto bool) error {
+	s.mu.Lock()
+	cam := s.findCameraLocked(cameraNum)
+	if cam == nil {
+		s.mu.Unlock()
+		return newErr(404, "camera not found")
+	}
+	if !cam.Client.SupportsFocus() {
+		s.mu.Unlock()
+		return newErr(409, "camera doesn't support focus")
+	}
+	client := cam.Client
+	s.mu.Unlock()
+
+	if err := client.SetAutoFocus(auto); err != nil {
+		return newErr(502, "could not set focus mode: %v", err)
+	}
+
+	s.mu.Lock()
+	if cam := s.findCameraLocked(cameraNum); cam != nil {
+		cam.AutoFocus = auto
+		cam.lastModeCheck = time.Now()
+	}
+	s.mu.Unlock()
+	s.broadcast()
+	return nil
+}
+
 // refreshFocusModeIfDue re-reads the camera's focus mode if focusModePollInterval has elapsed
 // since the last check, and reports whether the cached AutoFocus flag changed. A failed read
 // leaves the flag alone.

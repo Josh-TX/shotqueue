@@ -113,6 +113,16 @@ const menuItems = computed(() => [
   { label: 'New Preset', action: () => (showAddPreset.value = true) },
   { label: 'General Settings', action: () => openManage('general') },
   { label: 'Manage Groups', action: () => openManage('groups') },
+  ...(props.camera.supportsFocus
+    ? [
+        {
+          toggle: true,
+          label: 'Auto Focus Mode',
+          checked: props.camera.autoFocus,
+          onToggle: () => api.setFocusMode(props.camera.cameraNum, !props.camera.autoFocus).catch((e) => alert(e.message)),
+        },
+      ]
+    : []),
   { divider: true },
   {
     columns: true,

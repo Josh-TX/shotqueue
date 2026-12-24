@@ -32,6 +32,7 @@ export const api = {
 
   addPreset: (camId, name, groupIds, focus) => request('POST', `/api/cameras/${camId}/presets`, { name, groupIds, ...focus }),
   focusNow: (camId, focusPoint) => request('POST', `/api/cameras/${camId}/focus`, { focusPoint }),
+  setFocusMode: (camId, autoFocus) => request('PUT', `/api/cameras/${camId}/focus-mode`, { autoFocus }),
   renamePreset: (camId, presetId, name) => request('PATCH', `/api/cameras/${camId}/presets/${presetId}`, { name }),
   deletePreset: (camId, presetId) => request('DELETE', `/api/cameras/${camId}/presets/${presetId}`),
   reorderPresets: (camId, order) => request('PATCH', `/api/cameras/${camId}/preset-order`, { order }),

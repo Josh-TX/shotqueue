@@ -19,6 +19,11 @@
             </button>
           </div>
         </div>
+        <label v-else-if="item.toggle" class="ctx-item ctx-checkbox-item ctx-toggle-item">
+          {{ item.label }}
+          <!-- checked state only follows the server, so a failed change never shows -->
+          <input type="checkbox" class="ctx-switch" :checked="item.checked" @click.prevent="item.onToggle()" />
+        </label>
         <label
           v-else-if="item.checkbox"
           class="ctx-item ctx-checkbox-item"

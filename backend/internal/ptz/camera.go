@@ -41,6 +41,8 @@ type Camera interface {
 	// TouchFocus runs a single auto-focus pass at a point in the frame.
 	TouchFocus(point FocusPoint) error
 	IsAutoFocus() (bool, error)
+	// SetAutoFocus switches between continuous auto focus and Manual.
+	SetAutoFocus(auto bool) error
 
 	// Snapshot returns one JPEG frame (or a placeholder if the camera can't provide one).
 	Snapshot() ([]byte, error)

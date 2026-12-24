@@ -25,6 +25,22 @@
             </div>
           </div>
 
+          <div v-if="camera.supportsFocus" class="manage-info-row centered">
+            <span>Focus Mode</span>
+            <div class="column-toggle focus-mode-toggle">
+              <button
+                v-for="m in FOCUS_MODES"
+                :key="m.label"
+                type="button"
+                class="ctx-column-btn"
+                :class="{ active: m.auto === camera.autoFocus }"
+                @click="setFocusMode(m.auto)"
+              >
+                {{ m.label }}
+              </button>
+            </div>
+          </div>
+
           <div class="general-actions">
             <button @click="openAddPreset">+ Add Preset</button>
           </div>
@@ -167,6 +183,10 @@ const tab = ref(props.initialTab);
 const colorPickerId = ref(null);
 const pendingDelete = ref(null);
 
+const FOCUS_MODES = [
+  { label: 'Auto', auto: true },
+  { label: 'Manual', auto: false },
+];
 const MIN_TILE_WIDTH = 160;
 const tileWidth = computed(() => Math.max(MIN_TILE_WIDTH, props.unitWidth));
 
@@ -231,6 +251,10 @@ function setSequenceMode(value) {
 }
 function toggleMember(g, p, checked) {
   api.setMember(props.camera.cameraNum, g.id, p.id, { inGroup: checked }).catch((e) => alert(e.message));
+}
+
+function setFocusMode(auto) {
+  api.setFocusMode(props.camera.cameraNum, auto).catch((e) => alert(e.message));
 }
 
 function setColumnCount(value) {

@@ -56,6 +56,8 @@ func (s *Server) handleCameraSubroutes(w http.ResponseWriter, r *http.Request) {
 		s.handleSnapshot(w, r, camNum)
 	case len(rest) == 1 && rest[0] == "focus":
 		s.handleFocusNow(w, r, camNum)
+	case len(rest) == 1 && rest[0] == "focus-mode":
+		s.handleFocusMode(w, r, camNum)
 	case len(rest) == 1 && rest[0] == "presets":
 		s.handleAddPreset(w, r, camNum)
 	case len(rest) == 2 && rest[0] == "presets":
@@ -148,6 +150,27 @@ func (s *Server) handleCameraByID(w http.ResponseWriter, r *http.Request, camNum
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
 	}
+}
+
+// handleFocusMode: PUT switches the camera between auto and manual focus.
+func (s *Server) handleFocusMode(w http.ResponseWriter, r *http.Request, camNum int) {
+	if r.Method != http.MethodPut {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+	var body struct {
+		AutoFocus *bool `json:"autoFocus"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.AutoFocus == nil {
+		writeError(w, 400, "autoFocus is required")
+		return
+	}
+	if err := s.store.SetAutoFocus(camNum, *body.AutoFocus); err != nil {
+		writeLogicError(w, err)
+		return
+	}
+	dto, _ := s.store.PublicCamera(camNum)
+	writeJSON(w, 200, dto)
 }
 
 func (s *Server) handleSnapshot(w http.ResponseWriter, r *http.Request, camNum int) {

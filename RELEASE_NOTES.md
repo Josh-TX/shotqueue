@@ -2,6 +2,7 @@
 
 - added positional focus
 - added dashed border for last active preset
+- added ability to toggle auto-focus mode
 
 # 0.8.2
 
